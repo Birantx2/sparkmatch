@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <radialGradient id="mesh1" cx="28%" cy="22%" r="60%">
+      <stop offset="0%" stop-color="#ff3b6b" stop-opacity="0.85"/><stop offset="100%" stop-color="#ff3b6b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mesh2" cx="82%" cy="78%" r="55%">
+      <stop offset="0%" stop-color="#9b2d6f" stop-opacity="0.7"/><stop offset="100%" stop-color="#9b2d6f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="core" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.10"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0.02"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="40" stdDeviation="60" flood-color="#ff3b6b" flood-opacity="0.35"/>
+    </filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.04 0"/></filter>
+  </defs>
+
+  <rect width="1080" height="1920" fill="#190812"/>
+  <rect width="1080" height="1920" fill="url(#mesh1)"/>
+  <rect width="1080" height="1920" fill="url(#mesh2)"/>
+
+  <!-- eyebrow tag (taste-skill §4C) -->
+  <g transform="translate(540,170)">
+    <rect x="-150" y="-30" width="300" height="60" rx="30" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.18"/>
+    <text x="0" y="8" fill="#f3b8cf" font-family="'Clash Display','Plus Jakarta Sans','Segoe UI',sans-serif" font-size="26" letter-spacing="10" text-anchor="middle">COMPATIBILITY</text>
+  </g>
+
+  <!-- double-bezel card: outer shell + inner core with inset highlight + soft diffused shadow -->
+  <g filter="url(#soft)">
+    <rect x="84" y="300" width="912" height="1320" rx="64" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.12"/>
+    <rect x="98" y="314" width="884" height="1292" rx="50" fill="url(#core)" stroke="#ffffff" stroke-opacity="0.10"/>
+    <rect x="98" y="315" width="884" height="2" rx="1" fill="#ffffff" fill-opacity="0.18"/>
+  </g>
+
+  <!-- names -->
+  <text x="540" y="450" fill="#fff0f4" font-family="'PP Editorial New','Playfair Display',Georgia,serif" font-size="78" font-style="italic" text-anchor="middle">Ada <tspan fill="#ff3b6b">&amp;</tspan> Can</text>
+  <text x="540" y="528" fill="#f3b8cf" font-family="'Clash Display','Plus Jakarta Sans','Segoe UI',sans-serif" font-size="40" letter-spacing="2" text-anchor="middle">♈ Aries   ·   ♋ Cancer</text>
+
+  <!-- the score: huge editorial number -->
+  <text x="540" y="960" fill="#fff0f4" font-family="'PP Editorial New','Playfair Display',Georgia,serif" font-size="420" font-weight="700" text-anchor="middle">10<tspan font-size="150" fill="#f3b8cf">%</tspan></text>
+  <text x="540" y="1100" fill="#ff3b6b" font-family="'Clash Display','Plus Jakarta Sans','Segoe UI',sans-serif" font-size="72" font-weight="700" text-anchor="middle">Run 💀</text>
+  <text x="540" y="1180" fill="#f3b8cf" font-family="'Clash Display','Plus Jakarta Sans','Segoe UI',sans-serif" font-size="34" letter-spacing="8" text-anchor="middle" opacity="0.8">SQUARE</text>
+
+  <!-- island CTA pill with button-in-button arrow (taste-skill §4B) -->
+  <g transform="translate(540,1430)">
+    <rect x="-260" y="-46" width="520" height="92" rx="46" fill="#ff3b6b"/>
+    <text x="-26" y="14" fill="#1a0a14" font-family="'Clash Display','Plus Jakarta Sans','Segoe UI',sans-serif" font-size="38" font-weight="800" text-anchor="middle">find yours free</text>
+    <circle cx="200" cy="0" r="30" fill="#1a0a14" fill-opacity="0.18"/>
+    <text x="200" y="12" fill="#1a0a14" font-family="'Clash Display','Plus Jakarta Sans','Segoe UI',sans-serif" font-size="34" text-anchor="middle">↗</text>
+  </g>
+
+  <text x="540" y="1830" fill="#f3b8cf" font-family="'Clash Display','Plus Jakarta Sans','Segoe UI',sans-serif" font-size="34" letter-spacing="6" text-anchor="middle" opacity="0.7">sparkmatch</text>
+  <rect width="1080" height="1920" filter="url(#grain)" opacity="0.5" style="mix-blend-mode:overlay"/>
+</svg>

@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "sparkmatch",
+    "slug": "sparkmatch",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "sparkmatch",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0c0a1f",
+    "icon": "./assets/images/icon.png",
+    "splash": { "image": "./assets/images/splash.png", "backgroundColor": "#0c0a1f", "resizeMode": "cover" },
+    "ios": { "supportsTablet": false, "bundleIdentifier": "com.sparkmatch.app" },
+    "android": {
+      "package": "com.sparkmatch.app",
+      "adaptiveIcon": { "foregroundImage": "./assets/images/adaptive-icon.png", "backgroundColor": "#0c0a1f" }
+    },
+    "_notes": "npm install && npx expo start  → scan QR in Expo Go. Paywall IAP needs a dev build + RevenueCat keys."
+  }
+}

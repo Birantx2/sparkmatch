@@ -1,0 +1,21 @@
+# dependencies
+node_modules/
+# expo
+.expo/
+.expo-shared/
+dist/
+web-build/
+# native
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+# misc
+*.log
+.DS_Store
+npm-debug.*
+# secrets (RevenueCat keys, Anthropic, etc. — never commit)
+.env
+.env.*
