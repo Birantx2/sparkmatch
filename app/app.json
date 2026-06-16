@@ -6,13 +6,13 @@
     "orientation": "portrait",
     "scheme": "sparkmatch",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0c0a1f",
+    "backgroundColor": "#100c0e",
     "icon": "./assets/images/icon.png",
-    "splash": { "image": "./assets/images/splash.png", "backgroundColor": "#0c0a1f", "resizeMode": "cover" },
+    "splash": { "image": "./assets/images/splash.png", "backgroundColor": "#100c0e", "resizeMode": "cover" },
     "ios": { "supportsTablet": false, "bundleIdentifier": "com.sparkmatch.app" },
     "android": {
       "package": "com.sparkmatch.app",
-      "adaptiveIcon": { "foregroundImage": "./assets/images/adaptive-icon.png", "backgroundColor": "#0c0a1f" }
+      "adaptiveIcon": { "foregroundImage": "./assets/images/adaptive-icon.png", "backgroundColor": "#100c0e" }
     },
     "_notes": "npm install && npx expo start  → scan QR in Expo Go. Paywall IAP needs a dev build + RevenueCat keys."
   }

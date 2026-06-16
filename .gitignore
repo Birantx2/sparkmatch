@@ -16,6 +16,9 @@ web-build/
 *.log
 .DS_Store
 npm-debug.*
-# secrets (RevenueCat keys, Anthropic, etc. — never commit)
+# secrets (RevenueCat keys, Anthropic, Gemini, etc. — never commit)
 .env
 .env.*
+# supabase local (match at any depth, incl. a stray app/supabase/)
+**/supabase/.temp/
+**/supabase/.branches/

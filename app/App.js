@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { View } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useFonts, PlayfairDisplay_700Bold, PlayfairDisplay_600SemiBold_Italic } from "@expo-google-fonts/playfair-display";
 import { PlusJakartaSans_500Medium, PlusJakartaSans_800ExtraBold } from "@expo-google-fonts/plus-jakarta-sans";
 import Onboarding from "./src/screens/Onboarding";
@@ -25,14 +26,16 @@ export default function App() {
   if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
 
   return (
-    <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
-        <Stack.Screen name="Onboarding" component={Onboarding} />
-        <Stack.Screen name="AddPerson" component={AddPerson} />
-        <Stack.Screen name="Result" component={Result} />
-        <Stack.Screen name="Paywall" component={Paywall} options={{ presentation: "modal" }} />
-        <Stack.Screen name="DeepRead" component={DeepRead} />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <SafeAreaProvider>
+      <NavigationContainer>
+        <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: "fade" }}>
+          <Stack.Screen name="Onboarding" component={Onboarding} />
+          <Stack.Screen name="AddPerson" component={AddPerson} />
+          <Stack.Screen name="Result" component={Result} />
+          <Stack.Screen name="Paywall" component={Paywall} options={{ presentation: "modal" }} />
+          <Stack.Screen name="DeepRead" component={DeepRead} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </SafeAreaProvider>
   );
 }

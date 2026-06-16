@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sparkmatch</title>
+<!--
+  sparkmatch web teaser — the cold-landing page a shared link opens.
+  Fully static: computes everything CLIENT-SIDE from the URL params, so it renders
+  instantly with no server call and can be hosted on any static host (Cloudflare
+  Pages, Netlify, Vercel, GitHub Pages). Styled per DESIGN.md.
+  Link shape: teaser.html?n1=Birant&d1=11-5&n2=Sarah&d2=7-10&ref=<code>
+  NOTE: the compatibility + sky math below is a deliberate port of core/compatibility.mjs
+  and core/sky.mjs (a static page can't import the server .mjs). Keep them in sync.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,600&family=Plus+Jakarta+Sans:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --base:#100c0e;--bloom:rgba(255,61,104,.20);
+  --ink:#f6f0ed;--soft:#a59c98;--soft-warm:#f0c9cf;--accent:#ff3d68;--accent-soft:#ff8198;
+  --hairline:rgba(255,255,255,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--base);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;justify-content:center;padding:0 24px calc(40px + env(safe-area-inset-bottom))}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 58% at 50% 0%,var(--bloom) 0%,transparent 52%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.55) 100%)}
+.wrap{position:relative;z-index:1;width:100%;max-width:460px;text-align:center;padding-top:clamp(40px,10vh,96px)}
+.eyebrow{font-size:11px;letter-spacing:3.5px;color:var(--soft);text-transform:uppercase}
+.names{font-family:"Playfair Display",serif;font-style:italic;font-weight:600;font-size:clamp(30px,8.5vw,42px);letter-spacing:-.5px;margin-top:12px;line-height:1.08}
+.names .amp{color:var(--accent)}
+.sub{font-size:13px;color:var(--soft);margin-top:10px}
+.score{font-family:"Playfair Display",serif;font-weight:700;font-size:clamp(100px,34vw,150px);line-height:1;letter-spacing:-3px;margin-top:16px;font-variant-numeric:tabular-nums}
+.score .pct{font-size:.42em;color:var(--accent-soft)}
+.headline{font-weight:800;font-size:clamp(20px,6vw,25px);color:var(--accent);margin-top:2px}
+.signal{font-size:12.5px;color:var(--soft);margin-top:16px;letter-spacing:.2px}
+.free{font-size:16px;line-height:1.5;color:var(--ink);margin:22px auto 0;max-width:380px}
+.card{margin-top:24px;text-align:left;background:rgba(255,255,255,.045);border:1px solid var(--hairline);border-radius:24px;padding:6px}
+.card-inner{position:relative;overflow:hidden;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:20px}
+.card-inner::before{content:"";position:absolute;top:0;left:0;right:0;height:1.5px;background:rgba(255,255,255,.16)}
+.lock-head{font-weight:800;font-size:14px;margin-bottom:8px}
+.lock-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0}
+.lock-row .col{flex:1}
+.lock-label{font-size:14.5px;color:var(--soft)}
+.redact{height:11px;border-radius:6px;margin-top:8px;background:rgba(255,61,104,.16);border:1px solid rgba(255,61,104,.10)}
+.lock-ico{font-size:13px;opacity:.7}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--accent);color:#2a0a12;font-weight:800;font-size:18px;text-decoration:none;border-radius:999px;padding:18px 24px;margin-top:26px;transition:transform .15s}
+.cta:active{transform:scale(.98)}
+.mark{font-size:12px;letter-spacing:2px;color:rgba(165,156,152,.55);margin-top:22px;text-align:center}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">Your compatibility</div>
+    <div class="names" id="names"></div>
+    <div class="sub" id="sub"></div>
+    <div class="score" id="score"></div>
+    <div class="headline" id="headline"></div>
+    <div class="signal" id="signal"></div>
+    <p class="free" id="free"></p>
+    <div class="card"><div class="card-inner">
+      <div class="lock-head">Unlock your daily spark</div>
+      <div class="lock-row"><div class="col"><div class="lock-label" id="lock1"></div><div class="redact" style="width:78%"></div></div><div class="lock-ico">&#128274;</div></div>
+      <div class="lock-row"><div class="col"><div class="lock-label">What today says about you two</div><div class="redact" style="width:62%"></div></div><div class="lock-ico">&#128274;</div></div>
+      <div class="lock-row"><div class="col"><div class="lock-label">Your daily spark, every morning</div><div class="redact" style="width:84%"></div></div><div class="lock-ico">&#128274;</div></div>
+    </div></div>
+    <a class="cta" id="cta" href="#">See your full forecast &rarr;</a>
+    <div class="mark">&#10022; SPARKMATCH</div>
+  </div>
+
+<script>
+// --- compatibility (port of core/compatibility.mjs) ---
+const SIGNS=["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+const ELEMENT={Aries:"Fire",Leo:"Fire",Sagittarius:"Fire",Taurus:"Earth",Virgo:"Earth",Capricorn:"Earth",Gemini:"Air",Libra:"Air",Aquarius:"Air",Cancer:"Water",Scorpio:"Water",Pisces:"Water"};
+const MODALITY={Aries:"Cardinal",Cancer:"Cardinal",Libra:"Cardinal",Capricorn:"Cardinal",Taurus:"Fixed",Leo:"Fixed",Scorpio:"Fixed",Aquarius:"Fixed",Gemini:"Mutable",Virgo:"Mutable",Sagittarius:"Mutable",Pisces:"Mutable"};
+const ELEM_SCORE={Fire:{Fire:.85,Air:.95,Earth:.45,Water:.40},Air:{Air:.80,Fire:.95,Water:.55,Earth:.50},Earth:{Earth:.85,Water:.95,Air:.50,Fire:.45},Water:{Water:.80,Earth:.95,Fire:.40,Air:.55}};
+function sunSign(month,day){const t=[[1,20,"Capricorn"],[2,19,"Aquarius"],[3,21,"Pisces"],[4,20,"Aries"],[5,21,"Taurus"],[6,21,"Gemini"],[7,23,"Cancer"],[8,23,"Leo"],[9,23,"Virgo"],[10,23,"Libra"],[11,22,"Scorpio"],[12,22,"Sagittarius"],[12,31,"Capricorn"]];for(const[m,d,s]of t)if(month<m||(month===m&&day<=d))return s;return"Capricorn";}
+function headline(s){if(s>=90)return"Soulmate-tier ⚡";if(s>=75)return"Strong spark 🔥";if(s>=60)return"Real potential ✨";if(s>=45)return"Complicated 🌪️";if(s>=30)return"Growth lesson 😬";return"Run 💀";}
+function compatibility(a,b){const eA=ELEMENT[a],eB=ELEMENT[b],mA=MODALITY[a],mB=MODALITY[b];const elem=ELEM_SCORE[eA][eB];const mod=mA===mB?.45:.85;const i=SIGNS.indexOf(a),j=SIGNS.indexOf(b);const dist=Math.min((i-j+12)%12,(j-i+12)%12);const ASPECT=[1.0,.35,.70,.30,.95,.55,.62][dist];const raw=.45*elem+.15*mod+.40*ASPECT;const stretched=.5+(raw-.6)*1.7;const score=Math.round(Math.max(4,Math.min(99,stretched*100)));return{score,aspect:["conjunction","semisextile","sextile","square","trine","quincunx","opposition"][dist],headline:headline(score),tension:dist===3||dist===6,harmony:dist===2||dist===4};}
+
+// --- sky (port of core/sky.mjs) ---
+const DEG=Math.PI/180,MS=86400000,SYN=29.530588853,REF=Date.UTC(2000,0,6,18,14);
+const sin=d=>Math.sin(d*DEG),n360=x=>((x%360)+360)%360,signOf=l=>SIGNS[Math.floor(n360(l)/30)],dJ2000=dt=>dt.getTime()/MS+2440587.5-2451545.0;
+const PHASES=["New Moon","Waxing Crescent","First Quarter","Waxing Gibbous","Full Moon","Waning Gibbous","Last Quarter","Waning Crescent"];
+function moonPhase(dt){const f=((((dt.getTime()-REF)/MS/SYN)%1)+1)%1;return{name:PHASES[Math.round(f*8)%8],ill:(1-Math.cos(2*Math.PI*f))/2};}
+function moonSign(dt){const d=dJ2000(dt),L=218.316+13.176396*d,M=134.963+13.064993*d,Ms=357.529+0.9856*d,D=297.850+12.190749*d,F=93.272+13.229350*d;return signOf(L+6.289*sin(M)+1.274*sin(2*D-M)+0.658*sin(2*D)+0.214*sin(2*M)-0.186*sin(Ms)-0.114*sin(2*F));}
+function sunSeason(dt){const d=dJ2000(dt),g=357.529+0.98560028*d,q=280.459+0.98564736*d;return signOf(q+1.915*sin(g)+0.020*sin(2*g));}
+const WD=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function skySummary(dt){const p=moonPhase(dt);return WD[dt.getUTCDay()]+": "+p.name+" ("+Math.round(p.ill*100)+"% lit) in "+moonSign(dt)+", sun in "+sunSeason(dt)+" season";}
+
+// --- render ---
+const APP_STORE_URL="https://sparkmatch.app"; // TODO: real store / Branch link
+const EVENTS_URL="https://xjurcsigxaflvltgawsy.supabase.co/functions/v1/log-event";
+const q=new URLSearchParams(location.search);
+function pdm(s){const a=String(s||"").split("-").map(Number);return(a[0]>=1&&a[0]<=12&&a[1]>=1&&a[1]<=31)?{month:a[0],day:a[1]}:null;}
+const validSign=s=>SIGNS.includes(s)?s:null;
+const n1=(q.get("n1")||"Birant").slice(0,24);
+const n2=(q.get("n2")||"Sarah").slice(0,24);
+const ref=q.get("ref");
+const d1=pdm(q.get("d1")),d2=pdm(q.get("d2"));
+// teaser only needs the two signs; accept them directly, fall back to birthdays, then demo
+const signA=validSign(q.get("s1"))||(d1?sunSign(d1.month,d1.day):"Scorpio");
+const signB=validSign(q.get("s2"))||(d2?sunSign(d2.month,d2.day):"Cancer");
+const c=compatibility(signA,signB);
+const free=c.harmony
+  ?signA+" and "+signB+" flow with an easy, magnetic pull. But there is something "+n1+" has not told you yet."
+  :c.tension
+  ?signA+" and "+signB+" run hot. The fight pattern is already written, and so is the reason you cannot walk away."
+  :signA+" and "+signB+": a slow burn worth watching. The real story starts the moment you stop playing it cool.";
+
+// tone (matches the app: warm >=72, ember on tension, dusk otherwise)
+const tone=c.score>=72?["#170d11","rgba(255,61,104,.29)"]:c.tension?["#130a0c","rgba(255,61,104,.16)"]:["#100c0e","rgba(255,61,104,.20)"];
+document.documentElement.style.setProperty("--base",tone[0]);
+document.documentElement.style.setProperty("--bloom",tone[1]);
+
+const set=(id,txt)=>document.getElementById(id).textContent=txt;
+document.getElementById("names").innerHTML=n1+' <span class="amp">&amp;</span> '+n2.replace(/[<>&]/g,"");
+set("sub",signA+"  ·  "+signB+"  ·  "+c.aspect);
+document.getElementById("score").innerHTML=c.score+'<span class="pct">%</span>';
+set("headline",c.headline);
+set("signal",skySummary(new Date()));
+set("free",free);
+set("lock1","What "+n1+" is not saying");
+document.getElementById("cta").href=APP_STORE_URL+(ref?"?ref="+encodeURIComponent(ref):"");
+document.title="sparkmatch — "+n1+" & "+n2;
+
+// fire-and-forget teaser_view for the k-factor funnel (never blocks the page)
+try{fetch(EVENTS_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({type:"teaser_view",pairKey:signA+"|"+signB,ref:ref})}).catch(function(){});}catch(e){}
+</script>
+</body>
+</html>

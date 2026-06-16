@@ -1,6 +1,7 @@
-// sparkmatch design system (taste-skill "soft" pass) — single source of truth.
-// taste-skill §2: no Arial/Inter. Editorial serif for display, clean grotesk for UI.
-// For production, drop the real WOFFs (see BRAND.md) via expo-font; system fallbacks below.
+// sparkmatch design system — "midnight editorial" pass.
+// Anti-slop redesign: killed the purple/violet AI-gradient mesh and the multi-accent
+// palette. ONE accent (rose), one warm near-black base, one warm-gray text family,
+// real depth via a single top bloom + bottom vignette. Co-Star-grade restraint.
 import React from "react";
 import { View, Text, Image, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -10,51 +11,64 @@ const ZODIAC_RING = require("../assets/images/zodiac-ring.png");
 export const ART = { constellation: CONSTELLATION, zodiacRing: ZODIAC_RING };
 
 export const C = {
-  bg: "#0c0a1f",          // dusk base
-  bgWarm: "#1a0a24",      // warm base (high-score surfaces)
-  ink: "#fff6fb",         // near-white text
-  soft: "#cdbff5",        // muted lavender text
-  softWarm: "#ffd9e6",    // muted pink text
-  pink: "#ff5d8f",        // primary accent / CTA
-  amber: "#ffb86b",       // secondary glow
-  violet: "#8b7bff",      // tertiary glow
-  card: "rgba(255,255,255,0.05)",
-  cardInner: "rgba(255,255,255,0.04)",
-  hairline: "rgba(255,255,255,0.12)",
-  highlight: "rgba(255,255,255,0.18)",
+  bg: "#100c0e",          // warm near-black (NOT purple)
+  bgWarm: "#170d11",      // lifted warm base (high-score surfaces)
+  bgEmber: "#130a0c",     // deepest base (tension)
+  ink: "#f6f0ed",         // warm bone text
+  soft: "#a59c98",        // ONE warm-gray family for muted text
+  softWarm: "#f0c9cf",    // faint rose for sub-accents
+  accent: "#ff3d68",      // THE accent — confident rose
+  accentSoft: "#ff8198",  // lighter rose (sub-emphasis, never a second hue)
+  accentDeep: "#c8294a",  // deep rose (pressed/edges)
+  // legacy aliases kept so screens compile; all collapse into the rose family
+  pink: "#ff3d68",
+  amber: "#ff8198",
+  violet: "#ff3d68",
+  card: "rgba(255,255,255,0.045)",
+  cardInner: "rgba(255,255,255,0.035)",
+  hairline: "rgba(255,255,255,0.10)",
+  highlight: "rgba(255,255,255,0.16)",
 };
 
 // Real fonts via @expo-google-fonts (loaded in App.js). Names ARE the family keys.
 export const FONT = {
-  display: "PlayfairDisplay_700Bold",          // editorial serif — big score/headings
-  displayItalic: "PlayfairDisplay_600SemiBold_Italic", // names, the italic accent words
+  display: "PlayfairDisplay_700Bold",          // editorial serif — the hero number only
+  displayItalic: "PlayfairDisplay_600SemiBold_Italic", // names + italic accent words
   ui: "PlusJakartaSans_500Medium",             // grotesk — body, labels, inputs
   uiBold: "PlusJakartaSans_800ExtraBold",      // CTAs, headlines, prices
 };
-export const FONTS_TO_LOAD = FONT; // App.js loads exactly these four
+export const FONTS_TO_LOAD = FONT;
 export const f = (kind) => FONT[kind] || FONT.ui;
 
-export const R = { sm: 16, md: 24, lg: 32, xl: 44, pill: 999 };
+export const R = { sm: 14, md: 22, lg: 30, xl: 40, pill: 999 };
 export const SP = { x: 28 };   // screen horizontal padding (macro-whitespace)
 
-// Glow background: layered gradients approximate the share-card's radial mesh.
+// Single-accent atmosphere: warm-black base, ONE rose bloom from the top (consistent
+// light source), a bottom vignette for depth, and very faint stars as texture.
 // `tone`: "dusk" (neutral) | "warm" (high score) | "ember" (tension)
 export function Glow({ tone = "dusk", children, style }) {
-  const base = tone === "warm" ? C.bgWarm : tone === "ember" ? "#190812" : C.bg;
-  const o1 = tone === "ember" ? "#ff3b6b" : C.pink;
-  const o2 = tone === "warm" ? C.amber : tone === "ember" ? "#9b2d6f" : C.violet;
+  const base = tone === "warm" ? C.bgWarm : tone === "ember" ? C.bgEmber : C.bg;
+  const bloom = tone === "warm" ? "4a" : tone === "ember" ? "2a" : "33"; // hex alpha
   return (
     <View style={[{ flex: 1, backgroundColor: base }, style]}>
-      <LinearGradient colors={[o1 + "55", "transparent"]} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 0.7 }} style={StyleSheet.absoluteFill} />
-      <LinearGradient colors={["transparent", o2 + "44"]} start={{ x: 0.2, y: 0.4 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      <Image source={CONSTELLATION} resizeMode="cover" pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: 0.18 }]} />
+      <LinearGradient
+        colors={[C.accent + bloom, "transparent"]}
+        start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 0.52 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <LinearGradient
+        colors={["transparent", "rgba(0,0,0,0.55)"]}
+        start={{ x: 0.5, y: 0.4 }} end={{ x: 0.5, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <Image source={CONSTELLATION} resizeMode="cover" pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: 0.05 }]} />
       {children}
     </View>
   );
 }
 
-// Double-bezel card (taste-skill §4A): outer shell + inner core w/ inset highlight.
-export function Bezel({ children, style, tone }) {
+// Double-bezel card: outer shell + inner core w/ inset highlight (single light source).
+export function Bezel({ children, style }) {
   return (
     <View style={[s.shell, style]}>
       <View style={s.core}>
@@ -65,18 +79,18 @@ export function Bezel({ children, style, tone }) {
   );
 }
 
-// Eyebrow tag (taste-skill §4C)
+// Eyebrow tag — used sparingly.
 export function Eyebrow({ children, color = C.soft }) {
   return (
     <View style={s.eyebrow}>
-      <Text style={{ color, fontSize: 11, letterSpacing: 4, fontFamily: f("ui") }}>{children}</Text>
+      <Text style={{ color, fontSize: 11, letterSpacing: 3.5, fontFamily: f("ui") }}>{children}</Text>
     </View>
   );
 }
 
 const s = StyleSheet.create({
   shell: { backgroundColor: C.card, borderRadius: R.xl, borderWidth: 1, borderColor: C.hairline, padding: 6 },
-  core: { backgroundColor: C.cardInner, borderRadius: R.xl - 6, borderWidth: 1, borderColor: "rgba(255,255,255,0.08)", padding: 22, overflow: "hidden" },
-  highlight: { position: "absolute", top: 0, left: 0, right: 0, height: 2, backgroundColor: C.highlight },
-  eyebrow: { alignSelf: "center", paddingHorizontal: 14, paddingVertical: 6, borderRadius: R.pill, backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: C.hairline },
+  core: { backgroundColor: C.cardInner, borderRadius: R.xl - 6, borderWidth: 1, borderColor: "rgba(255,255,255,0.07)", padding: 22, overflow: "hidden" },
+  highlight: { position: "absolute", top: 0, left: 0, right: 0, height: 1.5, backgroundColor: C.highlight },
+  eyebrow: { alignSelf: "center", paddingHorizontal: 14, paddingVertical: 6, borderRadius: R.pill, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: C.hairline },
 });

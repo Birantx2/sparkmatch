@@ -27,10 +27,10 @@ function mock(name, sign, them, theirSign) {
   return {
     score: c.score,
     source: "mock",
-    spark: hot ? `${sign} and ${theirSign} light up fast — combustible.` : cold ? "The wires cross more than they connect." : "A real flicker, if you both stop playing it cool.",
+    spark: hot ? `${sign} and ${theirSign} light up fast. Combustible.` : cold ? "The wires cross more than they connect." : "A real flicker, if you both stop playing it cool.",
     tension: c.tension ? "Two strong wills; the fight is who bends first." : `${sign} wants reassurance ${theirSign} forgets to give.`,
     secret: `${them} thinks about ${name} more than ${them} will ever admit.`,
-    verdict: hot ? "Stay. This is rare." : cold ? "Run — lovingly." : "Worth a real shot.",
+    verdict: hot ? "Stay. This is rare." : cold ? "Run, lovingly." : "Worth a real shot.",
     _prompt: buildReadingPrompt(name, sign, them, theirSign), // what the backend would send
   };
 }

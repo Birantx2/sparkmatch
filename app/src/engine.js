@@ -29,9 +29,9 @@ function headline(s){if(s>=90)return"Soulmate-tier ⚡";if(s>=72)return"Strong s
 
 export function teaser(nameA,signA,nameB,signB){
   const c=compatibility(signA,signB);
-  return {score:c.score,headline:c.headline,blurb:c.harmony?`${signA} + ${signB} flow easy — but ${nameB} is hiding something.`:c.tension?`${signA} + ${signB} run hot. The fight pattern is already written 👀`:`${signA} + ${signB}: a ${c.score}. The real story is behind the spark.`,locked:["What "+nameB+" secretly thinks","Your fight pattern","Daily spark forecast"]};
+  return {score:c.score,headline:c.headline,blurb:c.harmony?`${signA} + ${signB} flow easy, but ${nameB} is hiding something.`:c.tension?`${signA} + ${signB} run hot. The fight pattern is already written 👀`:`${signA} + ${signB}: a ${c.score}. The real story is behind the spark.`,locked:["What "+nameB+" secretly thinks","Your fight pattern","Daily spark forecast"]};
 }
 export function buildReadingPrompt(nameA,signA,nameB,signB){
   const c=compatibility(signA,signB);
-  return `You are a sharp, slightly savage astrologer for a Gen-Z compatibility app.\n${nameA} (${signA}) and ${nameB} (${signB}) scored ${c.score}/100 — ${c.headline}. Aspect ${c.aspect}, elements ${c.elements.join(" + ")}.\nWrite EXACTLY 4 labelled lines, each <=120 chars, punchy, no hedging:\nSPARK: the chemistry.\nTENSION: the one thing that starts fights (blunt).\nSECRET: "what ${nameB} secretly thinks of ${nameA}" — make it screenshot-worthy.\nVERDICT: stay or run.\nTone: addictive, a little mean, shareable.`;
+  return `You are a sharp, slightly savage astrologer for a Gen-Z compatibility app.\n${nameA} (${signA}) and ${nameB} (${signB}) scored ${c.score}/100: ${c.headline}. Aspect ${c.aspect}, elements ${c.elements.join(" + ")}.\nWrite EXACTLY 4 labelled lines, each <=120 chars, punchy, no hedging:\nSPARK: the chemistry.\nTENSION: the one thing that starts fights (blunt).\nSECRET: "what ${nameB} secretly thinks of ${nameA}", make it screenshot-worthy.\nVERDICT: stay or run.\nTone: addictive, a little mean, shareable. Use plain punctuation only, never em-dashes or en-dashes.`;
 }
