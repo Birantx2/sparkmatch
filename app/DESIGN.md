@@ -56,7 +56,7 @@ Two families, four roles. Real fonts, never system defaults.
 
 | Role | Family | Weight | Use |
 |---|---|---|---|
-| `display` | Playfair Display | 700 Bold | the hero number ONLY (the score) |
+| `display` | Playfair Display | 700 Bold | the hero number (the score) and big editorial screen headings |
 | `displayItalic` | Playfair Display | 600 SemiBold Italic | names, italic accent words |
 | `ui` | Plus Jakarta Sans | 500 Medium | body, labels, inputs, eyebrows |
 | `uiBold` | Plus Jakarta Sans | 800 ExtraBold | CTAs, headlines, prices |
