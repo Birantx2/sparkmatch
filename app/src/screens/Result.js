@@ -62,12 +62,7 @@ export default function Result({ navigation, route }) {
                 <Text style={st.sub}>{glyph(sign)} {sign}   ·   {glyph(theirSign)} {theirSign}   ·   {c.aspect}</Text>
 
                 <View style={st.scoreWrap}>
-                  <Spin style={st.ringWrap}>
-                    <View pointerEvents="none" style={st.ringCircle} />
-                    {Array.from({ length: 12 }).map((_, i) => (
-                      <View key={i} pointerEvents="none" style={[st.ringTick, { transform: [{ rotate: `${i * 30}deg` }, { translateY: -116 }] }]} />
-                    ))}
-                  </Spin>
+                  <Spin style={st.ringWrap}><Image source={ART.zodiacRing} resizeMode="contain" pointerEvents="none" style={st.ring} /></Spin>
                   <Animated.Text style={[st.score, popStyle]}>{count}<Text style={st.pct}>%</Text></Animated.Text>
                   <Animated.View pointerEvents="none" style={[st.flash, { opacity: flashO.interpolate({ inputRange: [0, 1], outputRange: [0, 0.42] }) }]} />
                   <SparkBurst trigger={burst} intensity={c.score >= 88 ? 1.4 : 1} originY={95} />
@@ -133,8 +128,7 @@ const st = StyleSheet.create({
   sub: { color: C.soft, fontSize: 13, textAlign: "center", marginTop: 8, fontFamily: f("ui") },
   scoreWrap: { width: "100%", height: 200, alignItems: "center", justifyContent: "center", marginTop: 4 },
   ringWrap: { position: "absolute", width: 240, height: 240, alignItems: "center", justifyContent: "center" },
-  ringCircle: { position: "absolute", width: 232, height: 232, borderRadius: 116, borderWidth: 1, borderColor: "rgba(255,61,104,0.16)" },
-  ringTick: { position: "absolute", width: 3, height: 8, borderRadius: 2, backgroundColor: "rgba(255,129,152,0.30)" },
+  ring: { width: 240, height: 240, opacity: 0.5 },
   score: { color: C.ink, fontSize: 124, fontFamily: f("display"), textAlign: "center", letterSpacing: -2, fontVariant: ["tabular-nums"] },
   pct: { fontSize: 52, color: C.accentSoft },
   flash: { position: "absolute", width: 220, height: 220, borderRadius: 110, backgroundColor: C.accent },

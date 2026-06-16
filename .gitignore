@@ -22,3 +22,5 @@ npm-debug.*
 # supabase local (match at any depth, incl. a stray app/supabase/)
 **/supabase/.temp/
 **/supabase/.branches/
+# image backups from asset fixes (keep local; never ship watermarked originals)
+*.orig.png
