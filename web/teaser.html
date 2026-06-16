@@ -5,6 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>sparkmatch</title>
 <!--
+  Share-unfurl card. Scrapers (iMessage, WhatsApp, IG, Twitter, FB) do NOT run JS,
+  so these are STATIC and identical for every shared link. The dynamic per-pair
+  client render still happens on open; this is only what the link PREVIEW shows.
+  TODO: add a 1200x630 og.png to the Vercel deploy root (referenced below). Without
+  it the card shows title + description only (still far better than a bare URL).
+  10/10 version: a serverless OG-image function that renders the real score per ?n1/?s1.
+-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="sparkmatch">
+<meta property="og:title" content="Someone ran your compatibility on sparkmatch">
+<meta property="og:description" content="See your spark score and what today's sky says about you two.">
+<meta property="og:image" content="https://sparkmatch-teaser.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Someone ran your compatibility on sparkmatch">
+<meta name="twitter:description" content="See your spark score and what today's sky says about you two.">
+<meta name="twitter:image" content="https://sparkmatch-teaser.vercel.app/og.png">
+<!--
   sparkmatch web teaser — the cold-landing page a shared link opens.
   Fully static: computes everything CLIENT-SIDE from the URL params, so it renders
   instantly with no server call and can be hosted on any static host (Cloudflare
