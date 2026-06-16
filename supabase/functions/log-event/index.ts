@@ -5,6 +5,7 @@
 //
 // Deploy: supabase functions deploy log-event --no-verify-jwt
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { rateLimit } from "../_shared/rateLimit.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -23,8 +24,14 @@ Deno.serve(async (req) => {
   try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
   if (!ALLOWED.has(b?.type)) return json({ error: "unknown event type" }, 400);
 
+  const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  // Public endpoint -> cap per IP (120/hour) so the k-factor funnel can't be flooded
+  // with junk events. Fails open (analytics must never hard-fail the caller).
+  if (!(await rateLimit(supabase, req, "log-event", 120, 3600))) {
+    return json({ ok: false, error: "rate limited" }, 429);
+  }
+
   try {
-    const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     await supabase.from("events").insert({
       type: b.type,
       pair_key: typeof b.pairKey === "string" ? b.pairKey.slice(0, 64) : null,

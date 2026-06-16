@@ -51,3 +51,38 @@ alter table events    enable row level security;
 --       / nullif(count(*) filter (where type = 'share_sent'), 0), 3
 --     ) as k_factor
 --   from events;
+
+-- ---------------------------------------------------------------------------
+-- Rate limiting for the PUBLIC edge functions (forecast, log-event).
+-- Per-IP fixed window. The functions call rate_limit_hit() which atomically
+-- upserts the counter and returns whether the request is allowed. The edge
+-- helper fails OPEN if this is missing, so deploying the functions before this
+-- SQL is applied is safe (just unlimited until applied).
+create table if not exists rate_limits (
+  bucket       text primary key,        -- "<ip>|<fn>"
+  count        int not null default 0,
+  window_start timestamptz not null default now()
+);
+alter table rate_limits enable row level security;  -- service-role only
+
+-- Atomic increment + window roll in a single upsert. Returns true when allowed.
+create or replace function rate_limit_hit(p_bucket text, p_limit int, p_window_seconds int)
+returns boolean
+language plpgsql
+as $$
+declare
+  v_count int;
+begin
+  insert into rate_limits (bucket, count, window_start)
+    values (p_bucket, 1, now())
+    on conflict (bucket) do update
+      set count = case
+            when rate_limits.window_start < now() - make_interval(secs => p_window_seconds)
+            then 1 else rate_limits.count + 1 end,
+          window_start = case
+            when rate_limits.window_start < now() - make_interval(secs => p_window_seconds)
+            then now() else rate_limits.window_start end
+    returning count into v_count;
+  return v_count <= p_limit;
+end;
+$$;

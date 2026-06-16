@@ -8,6 +8,7 @@
 // (SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are injected automatically.)
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { getForecast } from "../../../core/forecast.mjs";
+import { rateLimit } from "../_shared/rateLimit.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -37,19 +38,24 @@ Deno.serve(async (req) => {
   if (!pair || !validPerson(pair.a) || !validPerson(pair.b)) {
     return json({ error: "pair.a and pair.b each need name, month (1-12), day (1-31)" }, 400);
   }
-  // Server clock ONLY. We deliberately ignore any client-supplied date: this function
-  // is public (--no-verify-jwt), so honoring body.date would let anyone mint unlimited
-  // forecasts (each a DB row + a Groq call) across arbitrary dates for a single pair,
-  // blowing past the one-per-pair-per-day cache. The app never sends a date anyway.
-  const date = new Date();
-
-  const dateISO = isoDate(date);
-  const key = pairKey(pair);
-
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
+
+  // Public endpoint -> cap requests per IP (40/hour) before any DB or model work.
+  // Bounds Groq-quota and DB-write abuse from a single source. Fails open.
+  if (!(await rateLimit(supabase, req, "forecast", 40, 3600))) {
+    return json({ error: "too many requests, slow down" }, 429);
+  }
+
+  // Server clock ONLY. We deliberately ignore any client-supplied date: this function
+  // is public (no JWT check), so honoring body.date would let anyone mint unlimited
+  // forecasts (each a DB row + a Groq call) across arbitrary dates for a single pair,
+  // blowing past the one-per-pair-per-day cache. The app never sends a date anyway.
+  const date = new Date();
+  const dateISO = isoDate(date);
+  const key = pairKey(pair);
 
   // Cache hit -> serve stored forecast (no Gemini call, no cost).
   const { data: cached } = await supabase
