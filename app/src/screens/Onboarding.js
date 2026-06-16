@@ -33,7 +33,7 @@ export default function Onboarding({ navigation }) {
           </Bezel>
         </Reveal>
         <Reveal index={3}>
-          <Pressable disabled={!valid} style={({ pressed }) => [st.cta, !valid && st.off, pressed && st.press]} onPress={() => { Keyboard.dismiss(); tapMedium(); navigation.navigate("AddPerson", { name, sign }); }}>
+          <Pressable disabled={!valid} style={({ pressed }) => [st.cta, !valid && st.off, pressed && st.press]} onPress={() => { Keyboard.dismiss(); tapMedium(); navigation.navigate("AddPerson", { name, sign, month: mm, day: dd }); }}>
             <Text style={st.ctaText}>Continue</Text>
             <View style={st.ctaIcon}><Feather name="arrow-up-right" size={17} color="#2a0a12" /></View>
           </Pressable>

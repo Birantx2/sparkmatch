@@ -46,6 +46,7 @@ export default function Result({ navigation, route }) {
     shareCard(cardRef, link ? `${shareText}\n${link}` : shareText);
   };
   const toPaywall = () => { tapLight(); navigation.navigate("Paywall", route.params); };
+  const toForecast = () => { tapLight(); navigation.navigate("Forecast", route.params); };
 
   return (
     <Glow tone={tone}>
@@ -106,6 +107,10 @@ export default function Result({ navigation, route }) {
           <Pressable style={st.share} onPress={onShare}>
             <Feather name="share-2" size={15} color={C.softWarm} />
             <Text style={st.shareText}>Share your spark card</Text>
+          </Pressable>
+          <Pressable style={st.share} onPress={toForecast}>
+            <Feather name="sun" size={15} color={C.softWarm} />
+            <Text style={st.shareText}>See today's forecast</Text>
           </Pressable>
         </Reveal>
       </ScrollView>

@@ -10,6 +10,7 @@ import AddPerson from "./src/screens/AddPerson";
 import Result from "./src/screens/Result";
 import Paywall from "./src/screens/Paywall";
 import DeepRead from "./src/screens/DeepRead";
+import Forecast from "./src/screens/Forecast";
 import { initPurchases } from "./src/purchases";
 import { C } from "./src/theme";
 
@@ -34,6 +35,7 @@ export default function App() {
           <Stack.Screen name="Result" component={Result} />
           <Stack.Screen name="Paywall" component={Paywall} options={{ presentation: "modal" }} />
           <Stack.Screen name="DeepRead" component={DeepRead} />
+          <Stack.Screen name="Forecast" component={Forecast} />
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>

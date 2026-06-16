@@ -7,7 +7,7 @@ import { Reveal } from "../motion";
 import { tapHeavy } from "../haptics";
 
 export default function AddPerson({ navigation, route }) {
-  const { name, sign } = route.params;
+  const { name, sign, month, day } = route.params;
   const [them, setThem] = useState("");
   const [m, setM] = useState(""); const [d, setD] = useState("");
   const mmRef = useRef(null); const ddRef = useRef(null);
@@ -35,7 +35,7 @@ export default function AddPerson({ navigation, route }) {
           </Bezel>
         </Reveal>
         <Reveal index={4}>
-          <Pressable disabled={!valid} style={({ pressed }) => [st.cta, !valid && st.off, pressed && st.press]} onPress={() => { Keyboard.dismiss(); tapHeavy(); navigation.navigate("Result", { name, sign, them, theirSign }); }}>
+          <Pressable disabled={!valid} style={({ pressed }) => [st.cta, !valid && st.off, pressed && st.press]} onPress={() => { Keyboard.dismiss(); tapHeavy(); navigation.navigate("Result", { name, sign, month, day, them, theirSign, themMonth: mm, themDay: dd }); }}>
             <Text style={st.ctaText}>Reveal our spark</Text>
             <View style={st.ctaIcon}><Feather name="zap" size={16} color="#2a0a12" /></View>
           </Pressable>
