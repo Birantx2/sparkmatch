@@ -1,24 +1,14 @@
-// Share helper — captures a view to a PNG and shares the image (the real viral
-// payload: people post images, not text). Bulletproof fallback chain so Expo Go
-// without the native capture module still shares text and never crashes.
+// Share helper — shares the TEXT, which includes the teaser link (the real viral
+// payload). The link is what lets a recipient install and see their side, so it must
+// always go. Sharing the PNG card instead drops the link (image-only shares carry no
+// message), which kills the loop. Messages/WhatsApp/etc. auto-linkify the URL.
 import { Share } from "react-native";
 
-export async function shareCard(ref, text) {
+export async function shareCard(_ref, text) {
   try {
-    const { captureRef } = require("react-native-view-shot");
-    if (!ref?.current) throw new Error("no ref");
-    const uri = await captureRef(ref, { format: "png", quality: 0.98, result: "tmpfile" });
-    try {
-      const Sharing = require("expo-sharing");
-      if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(uri, { mimeType: "image/png", dialogTitle: "Share your spark" });
-        return true;
-      }
-    } catch (_) {}
-    await Share.share({ url: uri, message: text });
-    return true;
+    const res = await Share.share({ message: text });
+    return res.action !== Share.dismissedAction;
   } catch (_) {
-    try { await Share.share({ message: text }); } catch (__) {}
     return false;
   }
 }

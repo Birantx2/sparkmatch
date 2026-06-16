@@ -68,9 +68,9 @@ Deno.serve(async (req) => {
   // Generate server-side (the key lives here, not in the app).
   const f = await getForecast(pair, date, recent);
 
-  // Persist only real generations. A mock fallback (Gemini errored) is returned but
+  // Persist only real generations. A mock fallback (model errored) is returned but
   // NOT cached, so the next request retries instead of locking in filler.
-  if (f.source === "gemini") {
+  if (f.source === "groq") {
     await supabase.from("pairs").upsert(
       { pair_key: key, person_a: pair.a, person_b: pair.b }, { onConflict: "pair_key" });
     await supabase.from("forecasts").upsert({
