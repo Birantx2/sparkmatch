@@ -37,8 +37,11 @@ Deno.serve(async (req) => {
   if (!pair || !validPerson(pair.a) || !validPerson(pair.b)) {
     return json({ error: "pair.a and pair.b each need name, month (1-12), day (1-31)" }, 400);
   }
-  const date = body?.date ? new Date(body.date) : new Date();
-  if (isNaN(date.getTime())) return json({ error: "invalid date" }, 400);
+  // Server clock ONLY. We deliberately ignore any client-supplied date: this function
+  // is public (--no-verify-jwt), so honoring body.date would let anyone mint unlimited
+  // forecasts (each a DB row + a Groq call) across arbitrary dates for a single pair,
+  // blowing past the one-per-pair-per-day cache. The app never sends a date anyway.
+  const date = new Date();
 
   const dateISO = isoDate(date);
   const key = pairKey(pair);
