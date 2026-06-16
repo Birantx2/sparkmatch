@@ -24,3 +24,4 @@ npm-debug.*
 **/supabase/.branches/
 # image backups from asset fixes (keep local; never ship watermarked originals)
 *.orig.png
+.gstack/
