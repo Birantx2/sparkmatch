@@ -9,7 +9,8 @@
   Fully static: computes everything CLIENT-SIDE from the URL params, so it renders
   instantly with no server call and can be hosted on any static host (Cloudflare
   Pages, Netlify, Vercel, GitHub Pages). Styled per DESIGN.md.
-  Link shape: teaser.html?n1=Birant&d1=11-5&n2=Sarah&d2=7-10&ref=<code>
+  Link shape (what link.js emits): teaser.html?n1=Birant&s1=Scorpio&n2=Sarah&s2=Cancer&ref=<code>
+  (d1=MM-DD / d2=MM-DD birthdays are also accepted as a fallback when signs are absent)
   NOTE: the compatibility + sky math below is a deliberate port of core/compatibility.mjs
   and core/sky.mjs (a static page can't import the server .mjs). Keep them in sync.
 -->
@@ -96,8 +97,11 @@ const EVENTS_URL="https://xjurcsigxaflvltgawsy.supabase.co/functions/v1/log-even
 const q=new URLSearchParams(location.search);
 function pdm(s){const a=String(s||"").split("-").map(Number);return(a[0]>=1&&a[0]<=12&&a[1]>=1&&a[1]<=31)?{month:a[0],day:a[1]}:null;}
 const validSign=s=>SIGNS.includes(s)?s:null;
-const n1=(q.get("n1")||"Birant").slice(0,24);
-const n2=(q.get("n2")||"Sarah").slice(0,24);
+// Names land in innerHTML and the page title, so strip anything markup-shaped at
+// the source (real first names never contain these). Kills reflected XSS from ?n1=/?n2=.
+const esc=s=>String(s).replace(/[<>&"']/g,"");
+const n1=esc((q.get("n1")||"Birant").slice(0,24));
+const n2=esc((q.get("n2")||"Sarah").slice(0,24));
 const ref=q.get("ref");
 const d1=pdm(q.get("d1")),d2=pdm(q.get("d2"));
 // teaser only needs the two signs; accept them directly, fall back to birthdays, then demo
@@ -116,7 +120,7 @@ document.documentElement.style.setProperty("--base",tone[0]);
 document.documentElement.style.setProperty("--bloom",tone[1]);
 
 const set=(id,txt)=>document.getElementById(id).textContent=txt;
-document.getElementById("names").innerHTML=n1+' <span class="amp">&amp;</span> '+n2.replace(/[<>&]/g,"");
+document.getElementById("names").innerHTML=n1+' <span class="amp">&amp;</span> '+n2;
 set("sub",signA+"  ·  "+signB+"  ·  "+c.aspect);
 document.getElementById("score").innerHTML=c.score+'<span class="pct">%</span>';
 set("headline",c.headline);

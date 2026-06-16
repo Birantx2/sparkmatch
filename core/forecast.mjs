@@ -91,7 +91,7 @@ function parseForecast(text) {
 }
 
 // Deterministic, sky-driven mock. Varies by day because the sky varies, so it proves
-// the architecture keyless and is the safe fallback when Gemini errors.
+// the architecture keyless and is the safe fallback when the Groq call errors.
 function mockForecast(pair, sky, c) {
   const lit = sky.moon.illumination;
   const mood = lit > 66 ? "everything is amplified tonight, nothing stays unsaid"

@@ -17,7 +17,7 @@ create table if not exists forecasts (
   share_line text,
   signal     text,                        -- the real sky string the forecast hinged on
   score      int,
-  source     text,                        -- 'gemini' (we only persist real generations)
+  source     text,                        -- 'groq' (we only persist real generations)
   created_at timestamptz default now(),
   primary key (pair_key, date)
 );
