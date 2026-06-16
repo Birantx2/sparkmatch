@@ -4,7 +4,7 @@
 // install_attributed close the k-factor funnel.
 //
 // Set TEASER_BASE_URL once the teaser is hosted (Cloudflare Pages / Netlify / Vercel).
-const TEASER_BASE_URL = ""; // e.g. "https://spark.yourdomain.com/teaser.html"
+const TEASER_BASE_URL = "https://sparkmatch-teaser.vercel.app/teaser.html";
 const EVENTS_URL = "https://xjurcsigxaflvltgawsy.supabase.co/functions/v1/log-event";
 
 // Short random code that ties one share to the install it produces.
