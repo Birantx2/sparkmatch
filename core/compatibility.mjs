@@ -43,7 +43,12 @@ const ELEM_SCORE = {
 const MOD_SCORE = { same:.55, diff:.80 };
 
 // deterministic spark score 0..100 — WIDENED so dramatic lows/highs (the shareable
-// 99% soulmate / 10% "Run") actually occur. Must match app/src/engine.js.
+// 99% soulmate / 10% "Run") actually occur.
+//
+// ⚠️ CANONICAL SOURCE OF TRUTH for the scoring engine. The app cannot import this
+// file directly (Metro does not resolve above app/), so app/src/engine.js is a
+// hand-mirrored fork. This function AND headline() below must stay byte-for-byte
+// identical to app/src/engine.js. Change scoring HERE first, then mirror it there.
 export function compatibility(signA, signB) {
   const eA = ELEMENT[signA], eB = ELEMENT[signB];
   const mA = MODALITY[signA], mB = MODALITY[signB];
@@ -67,6 +72,7 @@ export function compatibility(signA, signB) {
   };
 }
 
+// headline bands — MUST match app/src/engine.js exactly (90/75/60/45/30).
 function headline(s){
   if (s>=90) return "Soulmate-tier ⚡";
   if (s>=75) return "Strong spark 🔥";

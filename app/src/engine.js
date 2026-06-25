@@ -1,4 +1,12 @@
 // sparkmatch engine — RN-friendly (mirrors ../../core, single file for Metro)
+//
+// ⚠️ CANONICAL SOURCE OF TRUTH: ../../core/compatibility.mjs
+// This file is a Metro-friendly fork because the default Expo bundler does not
+// resolve imports above the app/ project root (no watchFolders / .mjs setup).
+// The compatibility() math and the headline() bands below MUST stay byte-for-byte
+// identical to core/compatibility.mjs. If you change scoring, change it THERE
+// first, then mirror it here. Drift makes the same score show a different
+// headline in-app vs. on the share card (core/card-render.mjs).
 export const SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
 const ELEMENT = {Aries:"Fire",Leo:"Fire",Sagittarius:"Fire",Taurus:"Earth",Virgo:"Earth",Capricorn:"Earth",Gemini:"Air",Libra:"Air",Aquarius:"Air",Cancer:"Water",Scorpio:"Water",Pisces:"Water"};
 const MODALITY = {Aries:"Cardinal",Cancer:"Cardinal",Libra:"Cardinal",Capricorn:"Cardinal",Taurus:"Fixed",Leo:"Fixed",Scorpio:"Fixed",Aquarius:"Fixed",Gemini:"Mutable",Virgo:"Mutable",Sagittarius:"Mutable",Pisces:"Mutable"};
@@ -25,7 +33,8 @@ export function compatibility(a,b){
   const score=Math.round(Math.max(4,Math.min(99,stretched*100)));
   return {score,elements:[eA,eB],aspect:["conjunction","semisextile","sextile","square","trine","quincunx","opposition"][dist],sameElement:eA===eB,headline:headline(score),tension:dist===3||dist===6,harmony:dist===2||dist===4};
 }
-function headline(s){if(s>=90)return"Soulmate-tier ⚡";if(s>=72)return"Strong spark 🔥";if(s>=55)return"Real potential ✨";if(s>=40)return"Complicated 🌪️";if(s>=22)return"Growth lesson 😬";return"Run 💀";}
+// headline bands — MUST match core/compatibility.mjs exactly (90/75/60/45/30).
+function headline(s){if(s>=90)return"Soulmate-tier ⚡";if(s>=75)return"Strong spark 🔥";if(s>=60)return"Real potential ✨";if(s>=45)return"Complicated 🌪️";if(s>=30)return"Growth lesson 😬";return"Run 💀";}
 
 export function teaser(nameA,signA,nameB,signB){
   const c=compatibility(signA,signB);
